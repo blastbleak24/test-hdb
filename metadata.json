@@ -2,5 +2,7 @@
   "name": "HDB Housing & Financial Calculator",
   "description": "Interactive replication of the Singapore HDB Flat Portal Housing Budget, Payment Plan, Loan & CPF Grants Calculator.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

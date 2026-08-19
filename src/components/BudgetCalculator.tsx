@@ -7,6 +7,7 @@ import {
   HouseholdData,
   LoanProvider,
 } from '../types/hdb';
+import { BudgetCharts } from './BudgetCharts';
 import {
   DollarSign,
   HelpCircle,
@@ -18,6 +19,9 @@ import {
   Shield,
   RefreshCw,
   Info,
+  Building,
+  Columns,
+  Home,
 } from 'lucide-react';
 
 interface BudgetCalculatorProps {
@@ -26,7 +30,16 @@ interface BudgetCalculatorProps {
   onChange: (newData: HouseholdData) => void;
   onNavigateToTab: (tab: string) => void;
   onReset: () => void;
+  onOpenCompareModal: () => void;
 }
+
+const FLAT_TYPE_SPECS: Record<FlatType, { size: string; desc: string; rooms: string }> = {
+  '2-Room Flexi': { size: '36 - 47 sqm', desc: '1 Bedroom + 1 Bath', rooms: '1BR' },
+  '3-Room': { size: '60 - 68 sqm', desc: '2 Bedrooms + 2 Baths', rooms: '2BR' },
+  '4-Room': { size: '90 - 93 sqm', desc: '3 Bedrooms + 2 Baths (Most Popular)', rooms: '3BR' },
+  '5-Room': { size: '110 - 113 sqm', desc: '3 Bedrooms + Study + 2 Baths', rooms: '3BR+Study' },
+  '3Gen / Executive': { size: '115 - 130 sqm', desc: '4 Bedrooms + 3 Baths (Multi-gen)', rooms: '4BR' },
+};
 
 export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
   data,
@@ -34,6 +47,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
   onChange,
   onNavigateToTab,
   onReset,
+  onOpenCompareModal,
 }) => {
   const updateField = <K extends keyof HouseholdData>(
     key: K,
@@ -73,12 +87,22 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
     <div className="w-full flex flex-col lg:flex-row gap-8 items-start">
       {/* Left 3/5 Form Section */}
       <section className="w-full lg:w-3/5 flex flex-col gap-6">
-        {/* Main Card */}
+        {/* Main Form Card */}
         <div className="bg-white rounded-lg border border-gray-200 p-6 sm:p-8 shadow-sm">
           <div className="border-b border-gray-100 pb-5 mb-6">
-            <span className="text-[11px] font-bold uppercase text-[#d32f2f] tracking-wider mb-1 block">
-              Step 1 · Financial Assessment
-            </span>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase text-[#d32f2f] tracking-wider mb-1 block">
+                Step 1 · Financial Affordability Assessment
+              </span>
+              <button
+                type="button"
+                onClick={onOpenCompareModal}
+                className="text-xs font-bold text-[#d32f2f] hover:bg-red-50 px-2.5 py-1 rounded border border-[#d32f2f]/30 flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Columns size={13} />
+                <span>Compare Scenarios</span>
+              </button>
+            </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1a1a1a] tracking-tight mb-2">
               Work Out Your Housing Budget
             </h1>
@@ -100,7 +124,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                     onClick={() => updateField('flatPurchaseType', 'BTO')}
                     className={`py-2 text-xs font-bold rounded transition-all cursor-pointer ${
                       data.flatPurchaseType === 'BTO'
-                        ? 'bg-white text-[#d32f2f] shadow-sm'
+                        ? 'bg-white text-[#d32f2f] shadow-xs'
                         : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
@@ -111,7 +135,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                     onClick={() => updateField('flatPurchaseType', 'RESALE')}
                     className={`py-2 text-xs font-bold rounded transition-all cursor-pointer ${
                       data.flatPurchaseType === 'RESALE'
-                        ? 'bg-white text-[#d32f2f] shadow-sm'
+                        ? 'bg-white text-[#d32f2f] shadow-xs'
                         : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
@@ -148,7 +172,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                         : undefined,
                     });
                   }}
-                  className="w-full border border-gray-300 rounded px-4 py-2.5 bg-gray-50 focus:ring-2 focus:ring-[#d32f2f] focus:border-[#d32f2f] outline-none text-sm font-semibold text-gray-800"
+                  className="w-full border border-gray-300 rounded px-4 py-2.5 bg-gray-50 focus:ring-2 focus:ring-[#d32f2f] focus:border-[#d32f2f] outline-none text-xs sm:text-sm font-semibold text-gray-800"
                 >
                   <option value="COUPLE_FAMILY">Couple / Married Family (Fiancé/Fiancée, Spouses, Parents)</option>
                   <option value="SINGLE">Single Singapore Citizen (Age 35 and above)</option>
@@ -157,11 +181,16 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
               </div>
             </div>
 
-            {/* Flat Type Selection */}
+            {/* Flat Type Selection with Size Specs */}
             <div>
-              <label className="block text-xs font-bold uppercase text-gray-500 mb-2">
-                Intended Flat Type
-              </label>
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-xs font-bold uppercase text-gray-500">
+                  Intended Flat Room Type & Floor Area
+                </label>
+                <span className="text-[11px] text-gray-500 font-medium">
+                  {FLAT_TYPE_SPECS[data.flatType].size} · {FLAT_TYPE_SPECS[data.flatType].desc}
+                </span>
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 {(['2-Room Flexi', '3-Room', '4-Room', '5-Room', '3Gen / Executive'] as FlatType[]).map(
                   (type) => (
@@ -169,13 +198,16 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                       key={type}
                       type="button"
                       onClick={() => updateField('flatType', type)}
-                      className={`py-2 px-2 text-xs font-bold rounded border transition-all cursor-pointer text-center ${
+                      className={`p-2 text-xs font-bold rounded border transition-all cursor-pointer text-center flex flex-col items-center gap-0.5 ${
                         data.flatType === type
-                          ? 'border-[#d32f2f] bg-red-50 text-[#d32f2f]'
+                          ? 'border-[#d32f2f] bg-red-50 text-[#d32f2f] ring-1 ring-[#d32f2f]'
                           : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                       }`}
                     >
-                      {type}
+                      <span>{type}</span>
+                      <span className="text-[10px] font-normal text-gray-500">
+                        {FLAT_TYPE_SPECS[type].rooms}
+                      </span>
                     </button>
                   )
                 )}
@@ -183,12 +215,12 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
             </div>
 
             {/* Target Flat Price Slider & Input */}
-            <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+            <div className="bg-slate-50 border border-slate-200 rounded-lg p-5">
               <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-bold uppercase text-gray-600">
-                  Target / Estimated Flat Price (S$)
+                <label className="text-xs font-bold uppercase text-gray-700">
+                  Target / Estimated Flat Purchase Price (S$)
                 </label>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <span className="text-xs text-gray-400 font-bold">S$</span>
                   <input
                     type="number"
@@ -197,7 +229,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                     max="1500000"
                     value={data.targetFlatPrice}
                     onChange={(e) => updateField('targetFlatPrice', Math.max(0, Number(e.target.value) || 0))}
-                    className="w-32 text-right border border-gray-300 rounded px-2.5 py-1 bg-white font-bold text-gray-900 text-sm focus:ring-2 focus:ring-[#d32f2f] outline-none"
+                    className="w-36 text-right border border-gray-300 rounded px-3 py-1 bg-white font-extrabold text-gray-900 text-base focus:ring-2 focus:ring-[#d32f2f] outline-none"
                   />
                 </div>
               </div>
@@ -208,13 +240,13 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                 step="10000"
                 value={data.targetFlatPrice}
                 onChange={(e) => updateField('targetFlatPrice', Number(e.target.value))}
-                className="w-full accent-[#d32f2f] cursor-pointer"
+                className="w-full accent-[#d32f2f] cursor-pointer my-2"
               />
-              <div className="flex justify-between text-[11px] text-gray-400 mt-1">
+              <div className="flex justify-between text-[11px] text-gray-400">
                 <span>$150k (2-Room)</span>
                 <span>$480k (4-Room BTO)</span>
                 <span>$750k (5-Room Resale)</span>
-                <span>$1.2M (Mature Estate)</span>
+                <span>$1.2M (Prime Estate)</span>
               </div>
             </div>
 
@@ -222,7 +254,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
             <div className="border border-gray-200 rounded-lg p-5 bg-white">
               <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
                 <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-[#d32f2f] text-white flex items-center justify-center text-xs">
+                  <span className="w-5 h-5 rounded-full bg-[#d32f2f] text-white flex items-center justify-center text-xs font-bold">
                     1
                   </span>
                   Main Applicant: {data.applicant1.name || 'Applicant 1'}
@@ -245,7 +277,6 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                       value={data.applicant1.monthlyIncome}
                       onChange={(e) => {
                         const inc = Math.max(0, Number(e.target.value) || 0);
-                        // Approx 23% CPF OA contribution for <35 age (capped at $6,800/mo ceiling)
                         const cpfContrib = Math.round(Math.min(6800, inc) * 0.23);
                         updateApplicant1({
                           monthlyIncome: inc,
@@ -279,7 +310,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
 
                 <div>
                   <label className="block text-xs font-bold uppercase text-gray-500 mb-1">
-                    Cash Savings on Hand
+                    Cash Savings Available
                   </label>
                   <div className="relative">
                     <span className="absolute left-3 top-2.5 text-gray-400 text-xs font-bold">S$</span>
@@ -301,7 +332,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3 pt-3 border-t border-gray-100">
                 <div>
                   <label className="block text-xs font-bold uppercase text-gray-400 mb-1">
-                    Age & Monthly Debts (Car, Credit Card)
+                    Age & Monthly Debts (Car / Cards)
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <input
@@ -309,14 +340,14 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                       placeholder="Age"
                       value={data.applicant1.age}
                       onChange={(e) => updateApplicant1({ age: Number(e.target.value) || 28 })}
-                      className="border border-gray-300 rounded px-3 py-1.5 text-xs bg-gray-50"
+                      className="border border-gray-300 rounded px-3 py-1.5 text-xs bg-gray-50 font-semibold"
                     />
                     <input
                       type="number"
                       placeholder="Debts S$"
                       value={data.applicant1.existingMonthlyDebts}
                       onChange={(e) => updateApplicant1({ existingMonthlyDebts: Number(e.target.value) || 0 })}
-                      className="border border-gray-300 rounded px-3 py-1.5 text-xs bg-gray-50"
+                      className="border border-gray-300 rounded px-3 py-1.5 text-xs bg-gray-50 font-semibold"
                     />
                   </div>
                 </div>
@@ -333,7 +364,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
               <div className="border border-gray-200 rounded-lg p-5 bg-white">
                 <div className="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
                   <h3 className="font-bold text-sm text-gray-900 flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-full bg-[#d32f2f] text-white flex items-center justify-center text-xs">
+                    <span className="w-5 h-5 rounded-full bg-[#d32f2f] text-white flex items-center justify-center text-xs font-bold">
                       2
                     </span>
                     Co-Applicant: {data.applicant2.name || 'Applicant 2'}
@@ -389,7 +420,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
 
                   <div>
                     <label className="block text-xs font-bold uppercase text-gray-500 mb-1">
-                      Cash Savings on Hand
+                      Cash Savings Available
                     </label>
                     <div className="relative">
                       <span className="absolute left-3 top-2.5 text-gray-400 text-xs font-bold">S$</span>
@@ -422,10 +453,10 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
                 />
                 <div>
                   <label htmlFor="retainCpf" className="text-xs font-bold text-gray-800 cursor-pointer block">
-                    Retain S$20,000 in CPF OA (Per Applicant)
+                    Retain S$20,000 in CPF OA (Per Person)
                   </label>
                   <p className="text-[11px] text-gray-500 mt-0.5 leading-snug">
-                    HDB allows buyers to retain up to S$20,000 each in their Ordinary Account to earn 2.5% p.a. interest as emergency buffer.
+                    HDB allows buyers taking an HDB loan to retain up to S$20k each in Ordinary Account to earn 2.5% p.a. guaranteed interest.
                   </p>
                 </div>
               </div>
@@ -562,7 +593,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
           </div>
         </div>
 
-        {/* Note Callout matching Editorial Aesthetic */}
+        {/* Note Callout */}
         <div className="bg-[#fff3f3] border-l-4 border-[#d32f2f] p-4 rounded shadow-xs">
           <p className="text-xs text-[#b71c1c] leading-relaxed">
             <strong>Official Policy Note:</strong> Figures provided by this calculator are indicative estimates for financial planning. Actual grant amounts and loan eligibility depend on the formal <strong>HDB Flat Eligibility (HFE)</strong> letter assessment and prevailing IRAS stamp duties.
@@ -570,7 +601,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
         </div>
       </section>
 
-      {/* Right 2/5 Calculation Summary Sidebar matching Editorial Aesthetic */}
+      {/* Right 2/5 Calculation Summary Sidebar */}
       <aside className="w-full lg:w-2/5 flex flex-col gap-6 sticky top-4">
         {/* Main Summary Card */}
         <div className="bg-white rounded-lg border border-gray-200 shadow-sm flex flex-col overflow-hidden">
@@ -694,52 +725,8 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({
           </div>
         </div>
 
-        {/* Related Tools Box matching Editorial Aesthetic */}
-        <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
-          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">
-            Related HDB Financial Tools
-          </h3>
-          <div className="space-y-2">
-            <div
-              onClick={() => onNavigateToTab('payment-plan')}
-              className="flex items-center gap-3 p-2.5 hover:bg-gray-50 rounded-md cursor-pointer transition-colors border border-transparent hover:border-gray-200"
-            >
-              <div className="w-8 h-8 bg-red-100 text-[#d32f2f] rounded flex items-center justify-center text-xs font-black">
-                P
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs font-bold text-gray-900">Payment Plan Timeline</span>
-                <span className="text-[11px] text-gray-500">Milestone payments from booking to key collection</span>
-              </div>
-            </div>
-
-            <div
-              onClick={() => onNavigateToTab('towns')}
-              className="flex items-center gap-3 p-2.5 hover:bg-gray-50 rounded-md cursor-pointer transition-colors border border-transparent hover:border-gray-200"
-            >
-              <div className="w-8 h-8 bg-blue-100 text-blue-700 rounded flex items-center justify-center text-xs font-black">
-                T
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs font-bold text-gray-900">Town Price Estimator</span>
-                <span className="text-[11px] text-gray-500">Benchmark BTO & Resale median prices by town</span>
-              </div>
-            </div>
-
-            <div
-              onClick={() => onNavigateToTab('loan-repayment')}
-              className="flex items-center gap-3 p-2.5 hover:bg-gray-50 rounded-md cursor-pointer transition-colors border border-transparent hover:border-gray-200"
-            >
-              <div className="w-8 h-8 bg-emerald-100 text-emerald-700 rounded flex items-center justify-center text-xs font-black">
-                L
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xs font-bold text-gray-900">Loan Amortization Schedule</span>
-                <span className="text-[11px] text-gray-500">Yearly principal vs interest paydown breakdown</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Visual Charts Component */}
+        <BudgetCharts result={result} targetPrice={data.targetFlatPrice} />
       </aside>
     </div>
   );

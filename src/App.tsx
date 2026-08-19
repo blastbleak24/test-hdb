@@ -7,6 +7,8 @@ import { LoanCalculator } from './components/LoanCalculator';
 import { GrantsChecker } from './components/GrantsChecker';
 import { TownEstimator } from './components/TownEstimator';
 import { ExportSummaryModal } from './components/ExportSummaryModal';
+import { SingpassModal } from './components/SingpassModal';
+import { ScenarioCompareModal } from './components/ScenarioCompareModal';
 import { Footer } from './components/Footer';
 import { PRESET_PROFILES, PresetProfile } from './data/mockProfiles';
 import { HouseholdData } from './types/hdb';
@@ -21,6 +23,8 @@ export default function App() {
   );
   const [currentTab, setCurrentTab] = useState<string>('budget');
   const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false);
+  const [isSingpassModalOpen, setIsSingpassModalOpen] = useState<boolean>(false);
+  const [isCompareModalOpen, setIsCompareModalOpen] = useState<boolean>(false);
 
   // Reactive Calculation
   const budgetResult = useMemo(
@@ -52,6 +56,8 @@ export default function App() {
         onApplyPreset={handleApplyPreset}
         householdData={householdData}
         onOpenExportModal={() => setIsExportModalOpen(true)}
+        onOpenSingpassModal={() => setIsSingpassModalOpen(true)}
+        onOpenCompareModal={() => setIsCompareModalOpen(true)}
       />
 
       {/* Main App Container */}
@@ -127,6 +133,7 @@ export default function App() {
             onChange={(newData) => setHouseholdData(newData)}
             onNavigateToTab={(tab) => setCurrentTab(tab)}
             onReset={handleReset}
+            onOpenCompareModal={() => setIsCompareModalOpen(true)}
           />
         )}
 
@@ -171,6 +178,22 @@ export default function App() {
         onClose={() => setIsExportModalOpen(false)}
         data={householdData}
         result={budgetResult}
+      />
+
+      {/* Singpass / MyInfo Simulated Verification Modal */}
+      <SingpassModal
+        isOpen={isSingpassModalOpen}
+        onClose={() => setIsSingpassModalOpen(false)}
+        onSelectProfile={handleApplyPreset}
+        currentProfileId={selectedProfileId}
+      />
+
+      {/* Side-by-side Scenario Compare Modal */}
+      <ScenarioCompareModal
+        isOpen={isCompareModalOpen}
+        onClose={() => setIsCompareModalOpen(false)}
+        currentData={householdData}
+        onApplyScenario={(newData) => setHouseholdData(newData)}
       />
 
       {/* Official Government HDB Footer */}

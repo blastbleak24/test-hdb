@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { HouseholdData } from '../types/hdb';
 import { calculateMonthlyInstallment } from '../utils/hdbCalculations';
-import { RefreshCw, Calculator, TrendingDown, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { LoanAmortizationChart } from './LoanAmortizationChart';
+import { RefreshCw, Calculator, TrendingDown, ArrowRight, CheckCircle2, Shield, AlertCircle } from 'lucide-react';
 
 interface LoanCalculatorProps {
   data: HouseholdData;
@@ -15,14 +16,13 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({
   onNavigateToTab,
 }) => {
   const [loanAmount, setLoanAmount] = useState<number>(() => {
-    // Default to 80% of target flat price or $450k
     return Math.round(data.targetFlatPrice * 0.80);
   });
   const [tenureYears, setTenureYears] = useState<number>(data.loanTenureYears || 25);
   const [interestRate, setInterestRate] = useState<number>(
     data.loanType === 'HDB' ? 2.6 : data.bankInterestRate || 3.5
   );
-  const [showAmortization, setShowAmortization] = useState<boolean>(false);
+  const [showAmortizationTable, setShowAmortizationTable] = useState<boolean>(false);
 
   const monthlyInstallment = calculateMonthlyInstallment(
     loanAmount,
@@ -80,12 +80,17 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({
       {/* Left 3/5 Section matching Editorial Aesthetic */}
       <section className="w-full lg:w-3/5 flex flex-col gap-6">
         <div className="bg-white rounded-lg border border-gray-200 p-6 sm:p-8 shadow-sm">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#1a1a1a] mb-2 tracking-tight">
-            Check Your Estimated Monthly Installments
-          </h1>
-          <p className="text-gray-600 text-sm mb-8 leading-relaxed">
-            Plan your budget for your home purchase. This calculator helps you estimate your monthly housing loan repayments based on current HDB loan rates and commercial bank packages.
-          </p>
+          <div className="border-b border-gray-100 pb-5 mb-6">
+            <span className="text-[11px] font-bold uppercase text-[#d32f2f] tracking-wider mb-1 block">
+              Step 3 · Housing Loan & Mortgage Repayment
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#1a1a1a] tracking-tight mb-2">
+              Check Your Estimated Monthly Installments
+            </h1>
+            <p className="text-gray-600 text-sm leading-relaxed">
+              Estimate your monthly housing loan repayments based on current HDB concessionary loan rates and commercial bank packages.
+            </p>
+          </div>
 
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -207,20 +212,20 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({
               </div>
             </div>
 
-            {/* Buttons matching Editorial Aesthetic */}
+            {/* Buttons */}
             <div className="pt-4 border-t border-gray-100 flex flex-wrap gap-4 items-center justify-between">
               <div className="flex gap-3">
                 <button
                   type="button"
-                  onClick={() => setShowAmortization(!showAmortization)}
-                  className="bg-[#d32f2f] text-white px-6 py-3 rounded font-bold hover:bg-[#b71c1c] transition-colors cursor-pointer text-sm shadow-sm"
+                  onClick={() => setShowAmortizationTable(!showAmortizationTable)}
+                  className="bg-gray-800 text-white px-5 py-2.5 rounded font-bold hover:bg-gray-900 transition-colors cursor-pointer text-xs shadow-xs"
                 >
-                  {showAmortization ? 'HIDE AMORTIZATION' : 'VIEW AMORTIZATION SCHEDULE'}
+                  {showAmortizationTable ? 'HIDE TABLE' : 'VIEW YEAR-BY-YEAR TABLE'}
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="border border-gray-300 text-gray-600 px-6 py-3 rounded font-bold hover:bg-gray-50 transition-colors cursor-pointer text-sm flex items-center gap-1.5"
+                  className="border border-gray-300 text-gray-600 px-4 py-2.5 rounded font-bold hover:bg-gray-50 transition-colors cursor-pointer text-xs flex items-center gap-1.5"
                 >
                   <RefreshCw size={14} />
                   RESET
@@ -237,7 +242,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({
             </div>
 
             {/* Amortization Table */}
-            {showAmortization && (
+            {showAmortizationTable && (
               <div className="mt-6 border border-gray-200 rounded-lg overflow-hidden animate-in fade-in duration-200">
                 <div className="bg-gray-50 px-4 py-3 border-b border-gray-200 flex justify-between items-center">
                   <span className="font-bold text-xs uppercase text-gray-700">
@@ -276,6 +281,13 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({
             )}
           </div>
         </div>
+
+        {/* Loan Amortization Interactive Area Chart */}
+        <LoanAmortizationChart
+          loanAmount={loanAmount}
+          baseInterestRate={interestRate}
+          tenureYears={tenureYears}
+        />
 
         {/* Note Callout matching Editorial Aesthetic */}
         <div className="bg-[#fff3f3] border-l-4 border-[#d32f2f] p-4 rounded shadow-xs">
@@ -333,7 +345,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({
           </div>
         </div>
 
-        {/* Related Tools matching Editorial Aesthetic */}
+        {/* Related Tools */}
         <div className="bg-white rounded-lg border border-gray-200 p-4 shadow-sm">
           <h3 className="text-xs font-bold text-gray-400 uppercase mb-3">Related Tools</h3>
           <div className="space-y-2">
